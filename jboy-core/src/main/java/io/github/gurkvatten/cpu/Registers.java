@@ -19,4 +19,31 @@ public class Registers {
     public void setH(int val) { this.h = val & 0xFF; }
     public int getL() { return l; }
     public void setL(int val) { this.l = val & 0xFF; }
+
+    public int getAF() { return combine(a, f); }
+    public void setAF(int val) {
+        setA(val >> 8);
+        setF(val);
+    }
+
+    public int getBC() { return combine(b, c); }
+    public void setBC(int val) {
+        setB(val >> 8);
+        setC(val);
+    }
+
+    public int getDE() { return combine(d, e); }
+    public void setDE(int val) {
+        setD(val >> 8);
+        setE(val);
+    }
+
+    public int getHL() { return combine(h, l); }
+    public void setHL(int val) {
+        setH(val >> 8);
+        setL(val);
+    }
+    private int combine(int high, int low) {
+        return (high << 8) | low;
+    }
 }
