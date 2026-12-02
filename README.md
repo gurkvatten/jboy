@@ -1,5 +1,7 @@
 # JBoy
 
+[![CI](https://github.com/gurkvatten/jboy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gurkvatten/jboy/actions/workflows/ci.yml)
+
 A Game Boy emulator written from scratch in Java.
 
 ## About
