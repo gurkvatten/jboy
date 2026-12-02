@@ -124,4 +124,163 @@ public class RegistersTest {
         assertEquals(h, registers.getH());
         assertEquals(l, registers.getL());
     }
+
+    @Test
+    public void shouldCombineHighAndLowRegistersIntoBC() {
+        registers.setB(0x12);
+        registers.setC(0x34);
+        assertEquals(0x1234, registers.getBC());
+    }
+
+    @Test
+    public void shouldSplitBCIntoHighAndLowRegisters() {
+        registers.setBC(0xABCD);
+        assertEquals(0xAB, registers.getB());
+        assertEquals(0xCD, registers.getC());
+    }
+
+    @Test
+    public void shouldStoreMaximum16BitValueInBC() {
+        registers.setBC(0xFFFF);
+        assertEquals(0xFFFF, registers.getBC());
+    }
+
+    @Test
+    public void shouldStoreMinimum16BitValueInBC() {
+        registers.setBC(0x1234);
+        registers.setBC(0x0000);
+        assertEquals(0x0000, registers.getBC());
+    }
+
+    @Test
+    public void shouldWrapBCOnExact16BitOverflow() {
+        registers.setBC(0x10000);
+        assertEquals(0x0000, registers.getBC());
+    }
+
+    @Test
+    public void shouldMaskUpperBitsOn16BitOverflow() {
+        registers.setBC(0x12345);
+        assertEquals(0x2345, registers.getBC());
+    }
+
+    @Test
+    public void shouldMaskNegativeValueInBC() {
+        registers.setBC(-1);
+        assertEquals(0xFFFF, registers.getBC());
+    }
+
+    @Test
+    public void shouldClearLowerFourBitsWhenSettingMaxAF() {
+        registers.setAF(0xFFFF);
+        assertEquals(0xFFF0, registers.getAF());
+    }
+
+    @Test
+    public void shouldClearLowerFourBitsWhenSettingAF() {
+        registers.setAF(0x1234);
+        assertEquals(0x1230, registers.getAF());
+    }
+
+    @Test
+    public void shouldCombineAllRegisterPairs() {
+        registers.setA(0x12);
+        registers.setF(0x30);
+        registers.setB(0x45);
+        registers.setC(0x67);
+        registers.setD(0x89);
+        registers.setE(0xAB);
+        registers.setH(0xCD);
+        registers.setL(0xEF);
+
+        assertEquals(0x1230, registers.getAF());
+        assertEquals(0x4567, registers.getBC());
+        assertEquals(0x89AB, registers.getDE());
+        assertEquals(0xCDEF, registers.getHL());
+    }
+
+    @Test
+    public void shouldSplitAllRegisterPairs() {
+        registers.setAF(0x1234);
+        registers.setBC(0x4567);
+        registers.setDE(0x89AB);
+        registers.setHL(0xCDEF);
+
+        assertEquals(0x12, registers.getA());
+        assertEquals(0x30, registers.getF());
+        assertEquals(0x45, registers.getB());
+        assertEquals(0x67, registers.getC());
+        assertEquals(0x89, registers.getD());
+        assertEquals(0xAB, registers.getE());
+        assertEquals(0xCD, registers.getH());
+        assertEquals(0xEF, registers.getL());
+    }
+
+    @Test
+    public void shouldKeepRegisterPairsIndependent() {
+        registers.setAF(0x1110);
+        registers.setBC(0x2222);
+        registers.setDE(0x3333);
+        registers.setHL(0x4444);
+
+        registers.setAF(0xAAA0);
+        assertAllRegisterPairs(0xAAA0, 0x2222, 0x3333, 0x4444);
+
+        registers.setBC(0xBBBB);
+        assertAllRegisterPairs(0xAAA0, 0xBBBB, 0x3333, 0x4444);
+
+        registers.setDE(0xCCCC);
+        assertAllRegisterPairs(0xAAA0, 0xBBBB, 0xCCCC, 0x4444);
+
+        registers.setHL(0xDDDD);
+        assertAllRegisterPairs(0xAAA0, 0xBBBB, 0xCCCC, 0xDDDD);
+    }
+
+    @Test
+    public void shouldEnforceSixteenBitWidthForAllRegisterPairs() {
+        registers.setAF(0x1FFFF);
+        registers.setBC(0x1FFFF);
+        registers.setDE(0x1FFFF);
+        registers.setHL(0x1FFFF);
+
+        assertEquals(0xFFF0, registers.getAF());
+        assertEquals(0xFFFF, registers.getBC());
+        assertEquals(0xFFFF, registers.getDE());
+        assertEquals(0xFFFF, registers.getHL());
+    }
+
+    @Test
+    public void shouldReflectIndividualRegisterChangesInPairs() {
+        registers.setAF(0x1230);
+        registers.setBC(0x4567);
+        registers.setDE(0x89AB);
+        registers.setHL(0xCDEF);
+
+        registers.setA(0xAA);
+        assertEquals(0xAA30, registers.getAF());
+        registers.setF(0xF0);
+        assertEquals(0xAAF0, registers.getAF());
+
+        registers.setB(0xBB);
+        assertEquals(0xBB67, registers.getBC());
+        registers.setC(0xCC);
+        assertEquals(0xBBCC, registers.getBC());
+
+        registers.setD(0xDD);
+        assertEquals(0xDDAB, registers.getDE());
+        registers.setE(0xEE);
+        assertEquals(0xDDEE, registers.getDE());
+
+        registers.setH(0x11);
+        assertEquals(0x11EF, registers.getHL());
+        registers.setL(0x22);
+        assertEquals(0x1122, registers.getHL());
+    }
+
+    private void assertAllRegisterPairs(int af, int bc, int de, int hl) {
+        assertEquals(af, registers.getAF());
+        assertEquals(bc, registers.getBC());
+        assertEquals(de, registers.getDE());
+        assertEquals(hl, registers.getHL());
+    }
 }
