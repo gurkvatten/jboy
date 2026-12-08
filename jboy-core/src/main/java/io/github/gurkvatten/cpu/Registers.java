@@ -46,4 +46,52 @@ public class Registers {
     private int combine(int high, int low) {
         return (high << 8) | low;
     }
+
+    public boolean getZeroFlag() {
+        return (getF() & 0x80) != 0;
+    }
+
+    public boolean getSubtractFlag() {
+        return (getF() & 0x40) != 0;
+    }
+
+    public boolean getHalfCarryFlag() {
+        return (getF() & 0x20) != 0;
+    }
+
+    public boolean getCarryFlag() {
+        return (getF() & 0x10) != 0;
+    }
+
+    public void setZeroFlag(boolean value) {
+        if (value) {
+            setF(getF() | 0x80);
+        } else {
+            setF(getF() & 0x7F);
+        }
+    }
+
+    public void setSubtractFlag(boolean value) {
+        if (value) {
+            setF(getF() | 0x40);
+        } else {
+            setF(getF() & 0xBF);
+        }
+    }
+
+    public void setHalfCarryFlag(boolean value) {
+        if (value) {
+            setF(getF() | 0x20);
+        } else {
+            setF(getF() & 0xDF);
+        }
+    }
+
+    public void setCarryFlag(boolean value) {
+        if (value) {
+            setF(getF() | 0x10);
+        } else {
+            setF(getF() & 0xEF);
+        }
+    }
 }
