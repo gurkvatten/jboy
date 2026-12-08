@@ -3,7 +3,7 @@ package io.github.gurkvatten.cpu;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class RegistersTest {
 
@@ -282,5 +282,159 @@ public class RegistersTest {
         assertEquals(bc, registers.getBC());
         assertEquals(de, registers.getDE());
         assertEquals(hl, registers.getHL());
+    }
+
+    @Test
+    public void shouldReadIndividualFlags() {
+        assertAllFlags(false, false, false, false);
+
+        registers.setF(0x80);
+        assertAllFlags(true, false, false, false);
+
+        registers.setF(0x40);
+        assertAllFlags(false, true, false, false);
+
+        registers.setF(0x20);
+        assertAllFlags(false, false, true, false);
+
+        registers.setF(0x10);
+        assertAllFlags(false, false, false, true);
+    }
+
+    @Test
+    public void shouldSetIndividualFlags() {
+        registers.setZeroFlag(true);
+        assertTrue(registers.getZeroFlag());
+
+        registers.setSubtractFlag(true);
+        assertTrue(registers.getSubtractFlag());
+
+        registers.setHalfCarryFlag(true);
+        assertTrue(registers.getHalfCarryFlag());
+
+        registers.setCarryFlag(true);
+        assertTrue(registers.getCarryFlag());
+    }
+
+    @Test
+    public void shouldClearIndividualFlags() {
+        registers.setF(0xF0);
+
+        registers.setZeroFlag(false);
+        assertFalse(registers.getZeroFlag());
+
+        registers.setSubtractFlag(false);
+        assertFalse(registers.getSubtractFlag());
+
+        registers.setHalfCarryFlag(false);
+        assertFalse(registers.getHalfCarryFlag());
+
+        registers.setCarryFlag(false);
+        assertFalse(registers.getCarryFlag());
+    }
+
+    @Test
+    public void shouldKeepFlagsIndependent() {
+        registers.setZeroFlag(true);
+        assertAllFlags(true, false, false, false);
+
+        registers.setSubtractFlag(true);
+        assertAllFlags(true, true, false, false);
+
+        registers.setHalfCarryFlag(true);
+        assertAllFlags(true, true, true, false);
+
+        registers.setCarryFlag(true);
+        assertAllFlags(true, true, true, true);
+
+        registers.setZeroFlag(false);
+        assertAllFlags(false, true, true, true);
+
+        registers.setSubtractFlag(false);
+        assertAllFlags(false, false, true, true);
+
+        registers.setHalfCarryFlag(false);
+        assertAllFlags(false, false, false, true);
+
+        registers.setCarryFlag(false);
+        assertAllFlags(false, false, false, false);
+    }
+
+    @Test
+    public void shouldReflectFlagChangesInF() {
+        registers.setZeroFlag(true);
+        assertEquals(0x80, registers.getF());
+
+        registers.setSubtractFlag(true);
+        assertEquals(0xC0, registers.getF());
+
+        registers.setHalfCarryFlag(true);
+        assertEquals(0xE0, registers.getF());
+
+        registers.setCarryFlag(true);
+        assertEquals(0xF0, registers.getF());
+
+        registers.setSubtractFlag(false);
+        assertEquals(0xB0, registers.getF());
+    }
+
+    @Test
+    public void shouldReflectFlagChangesInAF() {
+        registers.setA(0x12);
+
+        registers.setZeroFlag(true);
+        assertEquals(0x1280, registers.getAF());
+
+        registers.setCarryFlag(true);
+        assertEquals(0x1290, registers.getAF());
+
+        registers.setZeroFlag(false);
+        assertEquals(0x1210, registers.getAF());
+    }
+
+    @Test
+    public void shouldReflectDirectWritesToF() {
+        registers.setF(0xA0); // Z=1, N=0, H=1, C=0
+        assertAllFlags(true, false, true, false);
+
+        registers.setF(0x50); // Z=0, N=1, H=0, C=1
+        assertAllFlags(false, true, false, true);
+
+        registers.setF(0x00);
+        assertAllFlags(false, false, false, false);
+    }
+
+    @Test
+    public void shouldReflectDirectWritesToAF() {
+        registers.setAF(0x12A0); // Z=1, N=0, H=1, C=0
+        assertAllFlags(true, false, true, false);
+
+        registers.setAF(0x3450); // Z=0, N=1, H=0, C=1
+        assertAllFlags(false, true, false, true);
+
+        registers.setAF(0x5600);
+        assertAllFlags(false, false, false, false);
+    }
+
+    @Test
+    public void shouldKeepLowerFourBitsOfFCleared() {
+        registers.setF(0xFF);
+        assertEquals(0xF0, registers.getF());
+
+        registers.setZeroFlag(false);
+        assertEquals(0x70, registers.getF());
+
+        registers.setZeroFlag(true);
+        assertEquals(0xF0, registers.getF());
+
+        registers.setAF(0x123F);
+        assertEquals(0x30, registers.getF());
+    }
+
+    private void assertAllFlags(boolean zero, boolean subtract, boolean halfCarry, boolean carry) {
+        assertEquals(zero, registers.getZeroFlag());
+        assertEquals(subtract, registers.getSubtractFlag());
+        assertEquals(halfCarry, registers.getHalfCarryFlag());
+        assertEquals(carry, registers.getCarryFlag());
     }
 }
