@@ -2,6 +2,7 @@ package io.github.gurkvatten.cpu;
 
 public class Registers {
     private int a, b, c, d, e, f, h, l;
+    private int pc, sp;
 
     public int getA() { return a; }
     public void setA(int val) { this.a = val & 0xFF; }
@@ -46,6 +47,18 @@ public class Registers {
     private int combine(int high, int low) {
         return (high << 8) | low;
     }
+
+    public int getPC() { return pc; }
+    public void setPC(int val) { this.pc = val & 0xFFFF; }
+
+    public int getSP() { return sp; }
+    public void setSP(int val) { this.sp = val & 0xFFFF; }
+
+    public void incrementPC() { this.pc = (this.pc + 1) & 0xFFFF; }
+    public void decrementPC() { this.pc = (this.pc - 1) & 0xFFFF; }
+
+    public void incrementSP() { this.sp = (this.sp + 1) & 0xFFFF; }
+    public void decrementSP() { this.sp = (this.sp - 1) & 0xFFFF; }
 
     public boolean getZeroFlag() {
         return (getF() & 0x80) != 0;

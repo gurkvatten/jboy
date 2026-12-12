@@ -431,10 +431,13 @@ public class RegistersTest {
         assertEquals(0x30, registers.getF());
     }
 
+
     private void assertAllFlags(boolean zero, boolean subtract, boolean halfCarry, boolean carry) {
         assertEquals(zero, registers.getZeroFlag());
         assertEquals(subtract, registers.getSubtractFlag());
         assertEquals(halfCarry, registers.getHalfCarryFlag());
         assertEquals(carry, registers.getCarryFlag());
     }
+
+
 }
