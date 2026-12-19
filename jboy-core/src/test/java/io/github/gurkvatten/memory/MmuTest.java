@@ -1,5 +1,6 @@
 package io.github.gurkvatten.memory;
 
+import io.github.gurkvatten.cartridge.Cartridge;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -88,5 +89,51 @@ class MmuTest {
 
         assertEquals(0xAB, mmu.read(0xC000));
         assertEquals(0xAB, mmu.read(0x1C000));
+    }
+
+    @Test
+    void readsFromLoadedCartridgeAcrossRomRange() {
+        byte[] rom = new byte[Cartridge.ROM_ONLY_SIZE];
+        rom[0x0000] = 0x31;
+        rom[0x7FFF] = (byte) 0xFE;
+
+        Mmu mmuWithRom = new Mmu(new Cartridge(rom));
+
+        assertEquals(0x31, mmuWithRom.read(0x0000));
+        assertEquals(0xFE, mmuWithRom.read(0x7FFF));
+        assertEquals(0xFF, mmuWithRom.read(0x8000));
+    }
+
+    @Test
+    void writesToRomSpaceThroughMmuDoNotModifyCartridge() {
+        byte[] rom = new byte[Cartridge.ROM_ONLY_SIZE];
+        rom[0x0100] = 0x5A;
+
+        Mmu mmuWithRom = new Mmu(new Cartridge(rom));
+        mmuWithRom.write(0x0100, 0x99);
+
+        assertEquals(0x5A, mmuWithRom.read(0x0100));
+    }
+
+    @Test
+    void romReadsReturnFFAndWritesAreIgnoredWhenNoCartridgeIsLoaded() {
+        mmu.write(0x0000, 0x42);
+        mmu.write(0x7FFF, 0x42);
+
+        assertEquals(0xFF, mmu.read(0x0000));
+        assertEquals(0xFF, mmu.read(0x7FFF));
+    }
+
+    @Test
+    void loadCartridgeExposesRomWithoutAffectingInternalRam() {
+        Mmu mmuWithLoad = new Mmu();
+        mmuWithLoad.write(0xC000, 0x77);
+
+        byte[] rom = new byte[Cartridge.ROM_ONLY_SIZE];
+        rom[0x0000] = 0x12;
+        mmuWithLoad.loadCartridge(new Cartridge(rom));
+
+        assertEquals(0x12, mmuWithLoad.read(0x0000));
+        assertEquals(0x77, mmuWithLoad.read(0xC000));
     }
 }
