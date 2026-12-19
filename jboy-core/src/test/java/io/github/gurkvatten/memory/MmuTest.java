@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class MmuTest {
     private MemoryBus mmu;
@@ -135,5 +136,16 @@ class MmuTest {
 
         assertEquals(0x12, mmuWithLoad.read(0x0000));
         assertEquals(0x77, mmuWithLoad.read(0xC000));
+    }
+
+    @Test
+    void loadCartridgeRejectsNullWithoutRemovingLoadedCartridge() {
+        byte[] rom = new byte[Cartridge.ROM_ONLY_SIZE];
+        rom[0x0000] = 0x12;
+
+        Mmu mmuWithRom = new Mmu(new Cartridge(rom));
+
+        assertThrows(IllegalArgumentException.class, () -> mmuWithRom.loadCartridge(null));
+        assertEquals(0x12, mmuWithRom.read(0x0000));
     }
 }

@@ -23,6 +23,9 @@ public class Mmu implements MemoryBus {
     }
 
     public void loadCartridge(Cartridge cartridge) {
+        if (cartridge == null) {
+            throw new IllegalArgumentException("Cartridge must not be null");
+        }
         this.cartridge = cartridge;
     }
 
