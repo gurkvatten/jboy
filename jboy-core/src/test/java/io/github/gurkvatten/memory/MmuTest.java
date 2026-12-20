@@ -62,7 +62,7 @@ class MmuTest {
         mmu.write(0xDE00, 0x42);
 
         assertEquals(0x42, mmu.read(0xDE00));
-        assertEquals(0xFF, mmu.read(0xFE00));
+        assertEquals(0x00, mmu.read(0xFE00));
     }
 
     @Test
@@ -76,7 +76,7 @@ class MmuTest {
 
     @Test
     void unmappedAddressesAroundRegionsIgnoreWritesAndReturnFF() {
-        int[] unmappedBoundaries = { 0xBFFF, 0xFE00, 0xFF7F, 0xFFFF };
+        int[] unmappedBoundaries = { 0xA000, 0xBFFF };
 
         for (int addr : unmappedBoundaries) {
             mmu.write(addr, 0x42);
@@ -102,7 +102,7 @@ class MmuTest {
 
         assertEquals(0x31, mmuWithRom.read(0x0000));
         assertEquals(0xFE, mmuWithRom.read(0x7FFF));
-        assertEquals(0xFF, mmuWithRom.read(0x8000));
+        assertEquals(0x00, mmuWithRom.read(0x8000));
     }
 
     @Test
@@ -147,5 +147,58 @@ class MmuTest {
 
         assertThrows(IllegalArgumentException.class, () -> mmuWithRom.loadCartridge(null));
         assertEquals(0x12, mmuWithRom.read(0x0000));
+    }
+
+    @Test
+    void vramIsReadableAndWritableAcrossFullRange() {
+        assertEquals(0x00, mmu.read(0x8000));
+        assertEquals(0x00, mmu.read(0x9FFF));
+
+        mmu.write(0x8000, 0x81);
+        mmu.write(0x9FFF, 0xFF);
+
+        assertEquals(0x81, mmu.read(0x8000));
+        assertEquals(0xFF, mmu.read(0x9FFF));
+    }
+
+    @Test
+    void oamIsReadableAndWritableAcrossFullRange() {
+        assertEquals(0x00, mmu.read(0xFE00));
+        assertEquals(0x00, mmu.read(0xFE9F));
+
+        mmu.write(0xFE00, 0x24);
+        mmu.write(0xFE9F, 0xFE);
+
+        assertEquals(0x24, mmu.read(0xFE00));
+        assertEquals(0xFE, mmu.read(0xFE9F));
+    }
+
+    @Test
+    void unusableRegionReturnsFFAndIgnoresWrites() {
+        mmu.write(0xFEA0, 0x12);
+        mmu.write(0xFEFF, 0x34);
+
+        assertEquals(0xFF, mmu.read(0xFEA0));
+        assertEquals(0xFF, mmu.read(0xFEFF));
+    }
+
+    @Test
+    void ioRegisterRegionIsDistinguishableFromOrdinaryRam() {
+        mmu.write(0xFF00, 0x55);
+        mmu.write(0xFF7F, 0xAA);
+
+        assertEquals(0xFF, mmu.read(0xFF00));
+        assertEquals(0xFF, mmu.read(0xFF7F));
+    }
+
+    @Test
+    void interruptEnableRegisterIsMappedSeparatelyFromHram() {
+        assertEquals(0x00, mmu.read(0xFFFF));
+
+        mmu.write(0xFFFE, 0x11);
+        mmu.write(0xFFFF, 0x1F);
+
+        assertEquals(0x11, mmu.read(0xFFFE));
+        assertEquals(0x1F, mmu.read(0xFFFF));
     }
 }
