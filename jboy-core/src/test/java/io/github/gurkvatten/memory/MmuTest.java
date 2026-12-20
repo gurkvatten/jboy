@@ -201,4 +201,56 @@ class MmuTest {
         assertEquals(0x11, mmu.read(0xFFFE));
         assertEquals(0x1F, mmu.read(0xFFFF));
     }
+
+    @Test
+    void read16AndWrite16FollowLittleEndianByteOrder() {
+        mmu.write16(0xC000, 0x1234);
+
+        assertEquals(0x34, mmu.read(0xC000));
+        assertEquals(0x12, mmu.read(0xC001));
+        assertEquals(0x1234, mmu.read16(0xC000));
+    }
+
+    @Test
+    void read16AndWrite16AcrossWritableRegionBoundary() {
+        mmu.write16(0xFFFE, 0x1F8A);
+
+        assertEquals(0x8A, mmu.read(0xFFFE));
+        assertEquals(0x1F, mmu.read(0xFFFF));
+        assertEquals(0x1F8A, mmu.read16(0xFFFE));
+    }
+
+    @Test
+    void write16AcrossRomAndVramBoundaryRespectsRomWriteProtection() {
+        byte[] rom = new byte[Cartridge.ROM_ONLY_SIZE];
+        rom[0x7FFF] = 0x11;
+
+        Mmu mmuWithRom = new Mmu(new Cartridge(rom));
+        mmuWithRom.write16(0x7FFF, 0x5678);
+
+        assertEquals(0x11, mmuWithRom.read(0x7FFF));
+        assertEquals(0x56, mmuWithRom.read(0x8000));
+        assertEquals(0x5611, mmuWithRom.read16(0x7FFF));
+    }
+
+    @Test
+    void read16AndWrite16WrapAtUpperAddressBoundary() {
+        byte[] rom = new byte[Cartridge.ROM_ONLY_SIZE];
+        rom[0x0000] = (byte) 0xAB;
+
+        Mmu mmuWithRom = new Mmu(new Cartridge(rom));
+        mmuWithRom.write16(0xFFFF, 0xCD1F);
+
+        assertEquals(0x1F, mmuWithRom.read(0xFFFF));
+        assertEquals(0xAB, mmuWithRom.read(0x0000));
+        assertEquals(0xAB1F, mmuWithRom.read16(0xFFFF));
+    }
+
+    @Test
+    void read16AndWrite16MaskAddressesAndValuesTo16Bits() {
+        mmu.write16(0x1C000, 0x1ABCD);
+
+        assertEquals(0xABCD, mmu.read16(0xC000));
+        assertEquals(0xABCD, mmu.read16(0x1C000));
+    }
 }
