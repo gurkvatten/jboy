@@ -26,4 +26,32 @@ public interface MemoryBus {
      * @param value   8-bit value to write; only the lowest 8 bits are used.
      */
     void write(int address, int value);
+
+
+    /**
+     * Reads a little-endian 16-bit unsigned value ({@code 0x0000–0xFFFF}) from two consecutive
+     * addresses: low byte at {@code address} and high byte at {@code (address + 1) & 0xFFFF}.
+     *
+     * @param address the starting 16-bit memory address (masked to 16 bits)
+     * @return the unsigned 16-bit value
+     */
+    default int read16(int address) {
+        int addr = address & 0xFFFF;
+        int low = read(addr) & 0xFF;
+        int high = read((addr + 1) & 0xFFFF) & 0xFF;
+        return (high << 8) | low;
+    }
+
+    /**
+     * Writes a little-endian 16-bit value to two consecutive addresses: low byte at
+     * {@code address} and high byte at {@code (address + 1) & 0xFFFF}.
+     *
+     * @param address the starting 16-bit memory address (masked to 16 bits)
+     * @param value   the 16-bit value to write (masked to 16 bits)
+     */
+    default void write16(int address, int value) {
+        int addr = address & 0xFFFF;
+        write(addr, value & 0xFF);
+        write((addr + 1) & 0xFFFF, (value >> 8) & 0xFF);
+    }
 }
