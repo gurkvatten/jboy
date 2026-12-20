@@ -253,4 +253,52 @@ class MmuTest {
         assertEquals(0xABCD, mmu.read16(0xC000));
         assertEquals(0xABCD, mmu.read16(0x1C000));
     }
+
+    @Test
+    void wramBoundariesAreReadableAndWritable() {
+        mmu.write(0xC000, 0x1A);
+        mmu.write(0xDFFF, 0x9F);
+
+        assertEquals(0x1A, mmu.read(0xC000));
+        assertEquals(0x9F, mmu.read(0xDFFF));
+    }
+
+    @Test
+    void echoRamMirrorsWramAtFirstAndLastAddress() {
+        mmu.write(0xC000, 0x33);
+        mmu.write(0xDDFF, 0x77);
+
+        assertEquals(0x33, mmu.read(0xE000));
+        assertEquals(0x77, mmu.read(0xFDFF));
+
+        mmu.write(0xE000, 0x44);
+        mmu.write(0xFDFF, 0x88);
+
+        assertEquals(0x44, mmu.read(0xC000));
+        assertEquals(0x88, mmu.read(0xDDFF));
+    }
+
+    @Test
+    void hramBoundariesAreReadableAndWritable() {
+        mmu.write(0xFF80, 0x55);
+        mmu.write(0xFFFE, 0xAA);
+
+        assertEquals(0x55, mmu.read(0xFF80));
+        assertEquals(0xAA, mmu.read(0xFFFE));
+    }
+
+    @Test
+    void unsigned8BitAnd16BitValuesAreNotSignExtended() {
+        mmu.write(0xC000, 0x80);
+        mmu.write(0xC001, 0xFF);
+
+        assertEquals(0x80, mmu.read(0xC000));
+        assertEquals(0xFF, mmu.read(0xC001));
+
+        mmu.write16(0xC010, 0x8000);
+        mmu.write16(0xC012, 0xFFFF);
+
+        assertEquals(0x8000, mmu.read16(0xC010));
+        assertEquals(0xFFFF, mmu.read16(0xC012));
+    }
 }
